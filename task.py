@@ -2,11 +2,13 @@ import json
 import uuid
 from datetime import datetime, timedelta
 from pathlib import Path
-
 import streamlit as st
+from zoneinfo import ZoneInfo
 
 DATA_FILE = Path(__file__).with_name("tasks.json")
 
+def local_now():
+    return datetime.now(ZoneInfo("Africa/Kampala")).replace(tzinfo=None)
 
 def load_tasks():
     try:
