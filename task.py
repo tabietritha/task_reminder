@@ -4,6 +4,10 @@ from datetime import datetime, timedelta
 from pathlib import Path
 import streamlit as st
 from zoneinfo import ZoneInfo
+import io
+import math
+import struct
+import wave
 
 DATA_FILE = Path(__file__).with_name("tasks.json")
 
@@ -48,6 +52,18 @@ def vibrate():
         unsafe_allow_javascript=True,
     )
 
+def ring():
+    rate = 22050
+    buffer = io.BytesIO()
+    with wave.open(buffer, "wb") as f:
+        f.setnchannels(1)
+        f.setsampwidth(2)
+        f.setframerate(rate)
+        for i in range(rate * 3):  # 3 seconds
+            on = (i // (rate // 4)) % 2 == 0  # beep, pause, beep
+            value = int(16000 * math.sin(2 * math.pi * 880 * i / rate)) if on else 0
+            f.writeframes(struct.pack("<h", value))
+    st.audio(buffer.getvalue(), format="audio/wav", autoplay=True)
 
 st.set_page_config(page_title="My planner", page_icon="⏰")
 st.html("""
